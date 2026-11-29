@@ -16,7 +16,7 @@ Python 3.10+; no dependencies. Clone this repository, then:
 python3 scripts/zine.py --from-json examples/clockwork-orchard.json --output output/orchard.html
 ```
 
-Open `output/orchard.html` in a browser. Choices navigate passages; **Print the zine** includes every passage with destination references. The example is hand-authored, clearly labelled, and is not evidence of a live model generation.
+Open `output/orchard.html` in a browser. Choices navigate passages. **Previous choice** lets you explore another branch, and a spoiler-conscious story map reveals titles only after you visit. Passage and ending counters track discovery during the current visit. Night reading and larger text improve comfort. **Print the zine** still includes every passage with destination references. The example is hand-authored, clearly labelled, and is not evidence of a live model generation.
 
 ## Make your own
 

@@ -1,3 +1,4 @@
+from html.parser import HTMLParser
 import copy
 import importlib.util
 import json
@@ -25,6 +26,31 @@ class StoryTests(unittest.TestCase):
         self.assertNotIn('<script>alert(1)', output)
         self.assertIn('&lt;b&gt;Choose&lt;/b&gt;', output)
         self.assertIn("default-src 'none'", output)
+
+    def test_journey_map_escapes_titles_and_uses_no_extra_passage_ids(self):
+        self.story['nodes'][0]['title'] = '\" onclick=\"alert(1)'
+        self.story['nodes'][0]['id'] = 'journey-tools'
+        self.story['start'] = 'journey-tools'
+        for node in self.story['nodes']:
+            for choice in node['choices']:
+                if choice['target'] == 'gate':
+                    choice['target'] = 'journey-tools'
+        output = zine.render(self.story)
+        self.assertIn('data-title="&quot; onclick=&quot;alert(1)"', output)
+        class IdCollector(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.ids = []
+            def handle_starttag(self, tag, attrs):
+                self.ids.extend(value for name, value in attrs if name == 'id')
+        parser = IdCollector()
+        parser.feed(output)
+        self.assertEqual(parser.ids.count('journey-tools'), 1)
+        self.assertEqual(len(parser.ids), len(set(parser.ids)))
+        self.assertIn('data-story-progress', output)
+        self.assertIn('Previous choice', output)
+        self.assertIn('Unexplored passage', output)
+        self.assertNotIn('localStorage', output)
 
     def test_dangling_link_rejected(self):
         self.story['nodes'][0]['choices'][0]['target'] = 'missing'
